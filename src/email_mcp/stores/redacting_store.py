@@ -20,15 +20,19 @@ EMAIL_ADDRESS = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # (713) 853-6161.
 PHONE_NUMBER = re.compile(r"\(?\b\d{3}\)?[-. ]?\d{3}[-.]\d{4}\b")
 
-
+# returns the text with every match replaced 
 def redact(text):
     """Return text with every email address and phone number replaced."""
-    # TODO 4, part 1: replace each email address with [email] and each
-    # phone number with [phone].
-    # Hint: EMAIL_ADDRESS.sub("[email]", text) returns a copy of text with
-    #       every email address replaced by [email]. Do the same with
-    #       PHONE_NUMBER, then return the result.
-    raise NotImplementedError("TODO 4: fill in redact in redacting_store.py")
+    # replace email addresses
+                        # finds matching email addresses and replaces them 
+                        # email is the replacement text 
+                        # text is the original string
+    text = EMAIL_ADDRESS.sub("[email]", text)
+
+    # replace phone numbers
+    text = PHONE_NUMBER.sub("[phone]", text)
+    
+    return text
 
 
 class RedactingStore:
@@ -50,11 +54,18 @@ class RedactingStore:
         return results
 
     def get(self, email_id):
-        # TODO 4, part 2: return the wrapped store's email with its subject
-        # and body redacted.
-        # search() above is your model.
-        # Hint 1: self._store.get(email_id) returns the email, or None when
-        #         no email has that id. Return None in that case.
-        # Hint 2: copy the email with dict(...) before changing it, then
-        #         pass its subject and body through redact().
-        raise NotImplementedError("TODO 4: fill in RedactingStore.get in redacting_store.py")
+        # asking original store to find the email
+        email = self._store.get(email_id)
+
+        # check if email exists 
+        if email is None:
+            return None
+
+        # copy of the email directory
+        email = dict(email)
+
+        # hide personal details
+        email["subject"] = redact(email["subject"])
+        email["body"] = redact(email["body"])
+
+        return email
