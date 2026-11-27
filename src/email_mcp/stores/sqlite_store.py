@@ -73,24 +73,41 @@ class EmailStore:
 
     def get(self, email_id):
         """Return the email with this id, or None when no email has it."""
-        # TODO 3: look the email up with SQL and return it as a dictionary.
-        # search() above is your model: it writes a query with ? for each
-        # value, runs it with self._query, and turns each row into a
-        # dictionary.
-        # Hint 1: select the id, date, sender, to_addrs, cc_addrs, subject
-        #         and body columns from the emails table where id = ?, and
-        #         run it with self._query(sql, (email_id,)). Always use ?,
-        #         never an f-string: SQLite then treats the id as a value,
-        #         never as part of the query.
-        # Hint 2: if no rows come back, return None.
-        # Hint 3: otherwise build the dictionary from rows[0] with the keys
-        #         id, date, sender, to, cc, subject and body. to_addrs and
-        #         cc_addrs hold JSON text; json.loads turns them back into
-        #         lists. An empty subject becomes "(no subject)", as in
-        #         search().
-        raise NotImplementedError("TODO 3: fill in EmailStore.get in sqlite_store.py")
+        # sql query
+        sql = """
+            SELECT id, date, sender, to_addrs, cc_addrs, subject, body
+            FROM emails
+            WHERE id = ?
+        """
 
+        # execute the SQL query 
+        # stores matching databse rows 
+            # returns query     # supplies value for ?
+        rows = self._query(sql, (email_id,))
 
+        # check whether the email exists 
+        # if databse doesn't find an email, rows will be an empty list
+        # already handled error
+        if not rows:
+            return None
+
+        # get matching row
+        # databse returns list of rows, even if one email matches 
+        # rows[0] returns first row
+        row = rows[0]
+
+        # return email as dictionary
+        # converts the database row into dictonary that server.py expects 
+        return {
+            "id": row["id"], 
+            "date": row["date"], 
+            "sender": row["sender"],
+            # sql stores recipiants as JSON text rather than python lists 
+            "to": json.loads(row["to_addrs"]), 
+            "cc": json.loads(row["cc_addrs"]),
+            "subject": row["subject"] or "(no subject)", 
+            "body": row["body"], 
+        }
 # The file is found from this file's place in the repository
 # (src/email_mcp/stores/), so the server finds it whichever folder it
 # starts in.
